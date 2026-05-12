@@ -1,0 +1,42 @@
+local OrionLib = loadstring(game:HttpGet(('https://raw.githubusercontent.com/shlexware/Orion/main/source')))()
+local Window = OrionLib:MakeWindow({Name = "Abhinav's Admin Hub", HidePremium = false, SaveConfig = true, ConfigFolder = "OrionTest"})
+
+-- Superpowers Tab
+local PowerTab = Window:MakeTab({
+	Name = "Superpowers",
+	Icon = "rbxassetid://4483345998",
+	PremiumOnly = false
+})
+
+-- Force Chat Textbox (Public Chat)
+PowerTab:AddTextbox({
+	Name = "Force Chat",
+	Default = "",
+	TextDisappear = true,
+	Callback = function(Value)
+		-- Sending message to the legacy chat system
+		local chatEvents = game:GetService("ReplicatedStorage"):FindFirstChild("DefaultChatSystemChatEvents")
+		if chatEvents then
+			chatEvents.SayMessageRequest:FireServer(Value, "All")
+		end
+		
+		-- Sending message to the new TextChatService
+		local textService = game:GetService("TextChatService")
+		if textService.ChatVersion == Enum.ChatVersion.TextChatService then
+			local channel = textService.TextChannels:FindFirstChild("RBXGeneral")
+			if channel then
+				channel:SendAsync(Value)
+			end
+		end
+	end	  
+})
+
+-- WalkSpeed Button
+PowerTab:AddButton({
+	Name = "Super Speed",
+	Callback = function()
+		game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = 100
+	end    
+})
+
+OrionLib:Init()
